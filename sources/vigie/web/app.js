@@ -3563,12 +3563,12 @@
   }
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && !state.boot) boot(); });
 
-  // Version du code chargé dans cette page (app.js?v=…). L'application installée reste souvent ouverte en
+  // Version du code chargé dans cette page (/v/<version>/app.js). L'application installée reste souvent ouverte en
   // arrière-plan : si le serveur a été mis à jour entre-temps, on recharge pour ne pas garder l'ancienne interface.
   const LOADED_VERSION = (() => {
-    const tag = document.querySelector('script[src*="app.js?v="]');
-    const m = tag && /[?&]v=([^&]+)/.exec(tag.getAttribute('src'));
-    return m ? decodeURIComponent(m[1]) : null;
+    const tag = document.querySelector('script[src*="/app.js"]');
+    const m = tag && /\/v\/([^/]+)\/app\.js|[?&]v=([^&]+)/.exec(tag.getAttribute('src'));
+    return m ? decodeURIComponent(m[1] || m[2]) : null;
   })();
   function reloadIfOutdated(serverVersion) {
     if (!LOADED_VERSION || !serverVersion || serverVersion === LOADED_VERSION || LOADED_VERSION === '__VERSION__') return false;
@@ -3594,7 +3594,7 @@
     retryCount = 0;
     state.logos = Boolean(state.boot.logos_enabled);
     if (!state.inst.list.length) {
-      try { state.inst = indexInstitutions((await (await fetch(`/institutions.json?v=${encodeURIComponent(state.boot.version)}`)).json()).institutions); }
+      try { state.inst = indexInstitutions((await (await fetch(`/v/${encodeURIComponent(state.boot.version)}/institutions.json`)).json()).institutions); }
       catch { state.inst = indexInstitutions([]); }
     }
     if (state.boot.user && !state.boot.needs_2fa_setup) {

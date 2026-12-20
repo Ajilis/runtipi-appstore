@@ -8,11 +8,11 @@ const VERSION = '__VERSION__';
 const CACHE = `vigie-shell-${VERSION}`;
 const SHELL = [
   '/',
-  `/app.css?v=${VERSION}`,
-  `/app.js?v=${VERSION}`,
-  `/icons.js?v=${VERSION}`,
-  `/institutions.json?v=${VERSION}`,
-  `/icon.svg?v=${VERSION}`,
+  `/v/${VERSION}/app.css`,
+  `/v/${VERSION}/app.js`,
+  `/v/${VERSION}/icons.js`,
+  `/v/${VERSION}/institutions.json`,
+  `/v/${VERSION}/icon.svg`,
   '/vendor/qrcode.js',
   '/fonts/PublicSans-Light.woff2',
   '/fonts/PublicSans-Regular.woff2',

@@ -1,6 +1,6 @@
 # Vigie Patrimoine
 
-**Version du catalogue Runtipi : 37** · **Version de Vigie : 1.8.1** · **Runtipi minimum : 4.9.1**
+**Version du catalogue Runtipi : 38** · **Version de Vigie : 1.8.2** · **Runtipi minimum : 4.9.1**
 
 ## 1. Pourquoi Vigie ?
 
@@ -129,6 +129,11 @@ Vigie n'est ni un logiciel de comptabilité, ni un outil de conseil financier ou
 - **Données persistantes** dans `APP_DATA_DIR/data/` : fichier de configuration `config/vigie.env`, base `db/vigie.sqlite` et `backups/`.
 
 ## Nouveautés par version
+
+### Version 1.8.2 : plus d'ancienne interface servie par un cache (Cloudflare)
+
+- Le code de l'interface est désormais chargé depuis une adresse propre à chaque version (`/v/1.8.2/app.js`) au lieu d'un paramètre (`app.js?v=1.8.2`). Un cache placé devant Vigie qui ignore les paramètres d'adresse, comme Cloudflare réglé sur « Ignore Query String », pouvait continuer à servir un ancien `app.js` après une mise à jour : dans un navigateur, le détail des avoirs n'affichait alors ni le partage ni la répartition, alors que la version indiquée était à jour.
+- Une page restée ouverte pendant une mise à jour reçoit le code actuel sans qu'il soit gardé en cache sous l'ancien numéro, puis se recharge d'elle-même.
 
 ### Version 1.8.1 : répartition juste pendant une demande de partage
 

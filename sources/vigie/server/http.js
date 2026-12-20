@@ -122,6 +122,9 @@ const MIME = {
   '.webp': 'image/webp',
 };
 
+// Fichiers de l'interface qui changent à chaque version, servis sous /v/<version>/.
+const VERSIONED = new Set(['/app.js', '/app.css', '/icons.js', '/institutions.json', '/icon.svg']);
+
 // Sert web/ en mémoire : petit volume, fichiers figés dans l'image.
 export function createStatic(rootDir, version) {
   const cache = new Map();
@@ -145,13 +148,25 @@ export function createStatic(rootDir, version) {
   }
   return function serve(req, res, pathname) {
     if (req.method !== 'GET' && req.method !== 'HEAD') return false;
-    const rel = pathname === '/' ? '/index.html' : pathname;
+    let rel = pathname === '/' ? '/index.html' : pathname;
     if (rel.includes('\0') || rel.includes('..')) return false;
+    // Code de l'interface rangé sous son numéro de version dans le chemin (1.8.2) : /v/<version>/app.js.
+    // Un cache placé devant Vigie qui ignore les paramètres d'adresse (Cloudflare réglé sur « Ignore Query
+    // String », par exemple) resservait l'ancien app.js à la place de app.js?v=<nouvelle version>.
+    const pinned = /^\/v\/([^/]+)(\/[^/]+)$/.exec(rel);
+    if (pinned) {
+      if (!VERSIONED.has(pinned[2])) return false;
+      rel = pinned[2];
+    }
     const entry = load(rel);
     if (!entry) return false;
-    const immutable = /^\/(fonts|vendor)\//.test(rel) || /\?v=/.test(req.url);
-    const noCache = rel === '/index.html' || rel === '/sw.js' || rel === '/manifest.webmanifest';
-    const headers = { 'Cache-Control': noCache ? 'no-cache' : immutable ? 'public, max-age=31536000, immutable' : 'public, max-age=300' };
+    // Numéro de la page en cours : fichier figé pour toujours. Autre numéro (page restée ouverte pendant une mise
+    // à jour) : le fichier actuel, jamais mis en cache ; la page se recharge ensuite d'elle-même.
+    // Ancienne adresse sans numéro dans le chemin (?v=…) : à revalider à chaque fois.
+    const cache = pinned ? (pinned[1] === version ? 'public, max-age=31536000, immutable' : 'no-store')
+      : rel === '/index.html' || rel === '/sw.js' || rel === '/manifest.webmanifest' || VERSIONED.has(rel) ? 'no-cache'
+        : /^\/(fonts|vendor)\//.test(rel) ? 'public, max-age=31536000, immutable' : 'public, max-age=300';
+    const headers = { 'Cache-Control': cache };
     if (rel === '/sw.js') headers['Service-Worker-Allowed'] = '/';
     res.writeHead(200, { ...SECURITY_HEADERS, 'Content-Type': entry.type, 'Content-Length': entry.buf.length, ...headers });
     res.end(req.method === 'HEAD' ? undefined : entry.buf);
