@@ -1135,8 +1135,8 @@
           <p>${v.holdings.length ? 'Modifiez la recherche ou affichez les avoirs clôturés.' : 'Ajoutez vos comptes, placements, biens et crédits avec leur valeur du jour.'}</p>
           ${!v.holdings.length && canEdit() ? html`<button class="btn primary" data-action="new-holding">${icon('plus')}Ajouter un avoir</button>` : ''}</div>`);
       $('#closed-toggle').hidden = closedCount === 0;
-      $('#shared-toggle').hidden = sharedCount === 0 && !state.onlyShared;
-      $('#shared-count').textContent = sharedCount;
+      $('#coowned-toggle').hidden = sharedCount === 0 && !state.onlyShared;
+      $('#coowned-count').textContent = sharedCount;
       $('#closed-count').textContent = closedCount;
     };
     const gainRows = v.holdings.filter(h => !h.closed_at && h.latent_gain_cents !== null && h.latent_gain_cents !== undefined && h.latent_basis_cents > 0 && h.value_base !== null && (h.owned_cents !== 0 || h.currency === v.base_currency));
@@ -1144,12 +1144,12 @@
     const basisBase = gainRows.reduce((s,h) => s + Math.round(h.latent_basis_cents * (h.owned_cents === 0 ? 1 : h.value_base / h.owned_cents)), 0);
     el.innerHTML = part(html`${shareBanner(inbox)}<div class="panel"><h2>Plus-values latentes</h2><p class="hero-value ${gainBase >= 0 ? 'pos' : 'neg'}">${money(gainBase, v.base_currency, { sign: true })}</p><p class="muted">${gainRows.length} avoir(s) · ${basisBase ? num(gainBase / basisBase * 100)+' %' : '—'} · montant brut</p><p class="small muted">Hors fiscalité et mouvements. Les avoirs sans prix de revient ou taux de change sont exclus.</p></div><div class="toolbar">
         <input class="input" type="search" id="holding-search" placeholder="Rechercher un avoir, un établissement…" value="${state.filter}" aria-label="Rechercher">
-        <label class="check" id="shared-toggle"><input type="checkbox" id="only-shared" ${state.onlyShared ? 'checked' : ''}><span>Seulement les avoirs partagés (<span id="shared-count"></span>)</span></label>
+        <label class="check" id="coowned-toggle"><input type="checkbox" id="only-coowned" ${state.onlyShared ? 'checked' : ''}><span>Seulement les avoirs partagés (<span id="coowned-count"></span>)</span></label>
         <label class="check" id="closed-toggle"><input type="checkbox" id="show-closed" ${state.showClosed ? 'checked' : ''}><span>Afficher les avoirs clôturés (<span id="closed-count"></span>)</span></label>
       </div><div class="stack" id="holdings-list"></div>`);
     $('#holding-search').addEventListener('input', (e) => { state.filter = e.target.value; draw(); });
     $('#show-closed').addEventListener('change', (e) => { state.showClosed = e.target.checked; draw(); });
-    $('#only-shared').addEventListener('change', (e) => { state.onlyShared = e.target.checked; draw(); });
+    $('#only-coowned').addEventListener('change', (e) => { state.onlyShared = e.target.checked; draw(); });
     draw();
     if (route.arg) openHolding(Number(route.arg));
   }
@@ -1205,22 +1205,22 @@
   function shareTag(h) {
     const s = h.sharing;
     if (!s) return '';
-    if (s.correction_pending) return html`<span class="tag share wait">${icon('clock')}${s.role === 'recipient' ? 'Correction de votre part à valider' : 'Correction en attente d’accord'}</span>`;
-    if (s.role === 'recipient') return html`<span class="tag share ok" title="Partage approuvé le ${msAt(s.share.accepted_at)}">${icon('users')}Partagé par ${s.owner_name || 'un autre compte'}</span>`;
+    if (s.correction_pending) return html`<span class="tag coown wait">${icon('clock')}${s.role === 'recipient' ? 'Correction de votre part à valider' : 'Correction en attente d’accord'}</span>`;
+    if (s.role === 'recipient') return html`<span class="tag coown ok" title="Partage approuvé le ${msAt(s.share.accepted_at)}">${icon('users')}Partagé par ${s.owner_name || 'un autre compte'}</span>`;
     const accepted = s.shares.filter((x) => x.status === 'accepted');
     const pending = s.shares.filter((x) => x.status === 'pending');
-    if (accepted.length) return html`<span class="tag share ok" title="${accepted.map((x) => `${x.recipient_name} : approuvé le ${msAt(x.accepted_at)}`).join(' · ')}">${icon('users')}Partagé, approuvé${pending.length ? ` (+${pending.length} en attente)` : ''}</span>`;
-    if (pending.length) return html`<span class="tag share wait" title="${pending.map((x) => `${x.recipient_name} : demande du ${msAt(x.created_at)}`).join(' · ')}">${icon('clock')}Partage en attente d'accord</span>`;
+    if (accepted.length) return html`<span class="tag coown ok" title="${accepted.map((x) => `${x.recipient_name} : approuvé le ${msAt(x.accepted_at)}`).join(' · ')}">${icon('users')}Partagé, approuvé${pending.length ? ` (+${pending.length} en attente)` : ''}</span>`;
+    if (pending.length) return html`<span class="tag coown wait" title="${pending.map((x) => `${x.recipient_name} : demande du ${msAt(x.created_at)}`).join(' · ')}">${icon('clock')}Partage en attente d'accord</span>`;
     const last = s.shares[0];
-    if (last && last.status === 'declined') return html`<span class="tag share bad">${icon('close')}Partage refusé</span>`;
+    if (last && last.status === 'declined') return html`<span class="tag coown bad">${icon('close')}Partage refusé</span>`;
     if (last && last.status === 'expired') return html`<span class="tag">${icon('clock')}Partage expiré</span>`;
     return '';
   }
 
   function shareState(x) {
-    if (x.status === 'accepted') return html`<span class="tag share ok">${icon('check')}Approuvé le ${msAt(x.accepted_at)}</span>`;
-    if (x.status === 'pending') return html`<span class="tag share wait">${icon('clock')}En attente de validation</span> <span class="small muted">expire le ${msAt(x.expires_at)}</span>`;
-    if (x.status === 'declined') return html`<span class="tag share bad">${icon('close')}Refusé le ${msAt(x.declined_at)}</span>`;
+    if (x.status === 'accepted') return html`<span class="tag coown ok">${icon('check')}Approuvé le ${msAt(x.accepted_at)}</span>`;
+    if (x.status === 'pending') return html`<span class="tag coown wait">${icon('clock')}En attente de validation</span> <span class="small muted">expire le ${msAt(x.expires_at)}</span>`;
+    if (x.status === 'declined') return html`<span class="tag coown bad">${icon('close')}Refusé le ${msAt(x.declined_at)}</span>`;
     if (x.status === 'expired') return html`<span class="tag">${icon('clock')}Expiré le ${msAt(x.expires_at)}, sans réponse</span>`;
     return html`<span class="tag">${icon('close')}Partage terminé le ${msAt(x.revoked_at)}</span>`;
   }
@@ -1231,7 +1231,7 @@
   function shareHeadline(sharing) {
     if (!sharing) return '';
     // Une fiche par partage : avec qui, l'état et sa date et heure, la date et heure de la demande.
-    const card = (tone, ico, title, state, asked) => html`<span class="share-card ${tone}">
+    const card = (tone, ico, title, state, asked) => html`<span class="coown-card ${tone}">
       <span class="sc-title">${icon(ico)}<span>${title}</span></span>
       <span class="sc-row"><span class="sc-k">État</span><span>${state}</span></span>
       <span class="sc-row"><span class="sc-k">Demande</span><span>${asked}</span></span></span>`;
@@ -1250,7 +1250,7 @@
       if (!cards.length && last && last.status === 'expired')
         cards.push(card('', 'clock', html`Demande à <b>${last.recipient_name}</b> restée sans réponse · ${pctBp(last.ownership_bp)}`, `expirée le ${msAt(last.expires_at)}`, askedText(last)));
     }
-    return cards.length ? html`<button type="button" class="share-headline" data-action="goto-share" aria-label="Voir le détail du partage">${cards}</button>` : '';
+    return cards.length ? html`<button type="button" class="coown-headline" data-action="goto-share" aria-label="Voir le détail du partage">${cards}</button>` : '';
   }
 
   // En tête du détail d'un avoir : l'état du partage et, pour le titulaire, le bouton Partager, sans avoir à faire défiler.
@@ -1258,7 +1258,7 @@
   function correctionCard(h, c, mayEdit) {
     if (!c) return '';
     const row = (k, v) => html`<span class="sc-row"><span class="sc-k">${k}</span><span>${v}</span></span>`;
-    if (c.mine) return html`<div class="share-card wait correction-card">
+    if (c.mine) return html`<div class="coown-card wait correction-card">
       <span class="sc-title">${icon('clock')}<span><b>${c.sender_name || 'Le titulaire'}</b> propose de corriger votre part : <b>${pctBp(c.mine.bp_before)} → ${pctBp(c.mine.bp_after)}</b></span></span>
       ${row('Proposée', `le ${msAt(c.created_at)}`)}${row('D’ici là', `votre part reste de ${pctBp(c.mine.bp_before)}`)}
       <span class="sc-actions"><button class="btn primary small" type="button" data-action="correction-decision" data-id="${c.id}" data-decision="accept" data-holding="${h.id}">${icon('check')}Accepter</button>
@@ -1267,15 +1267,15 @@
     const before = splitText(c.owner_bp_before, c.items, 'bp_before'), after = splitText(c.owner_bp_after, c.items, 'bp_after');
     if (c.status === 'pending') {
       const waiting = c.items.filter((i) => i.needs_consent && !i.accepted_at).map((i) => i.recipient_name).join(', ');
-      return html`<div class="share-card wait correction-card">
+      return html`<div class="coown-card wait correction-card">
         <span class="sc-title">${icon('clock')}<span>Correction en attente de l'accord de <b>${waiting}</b></span></span>
         ${row('Actuelle', before)}${row('Proposée', after)}${row('Envoyée', `le ${msAt(c.created_at)}`)}
         ${mayEdit ? html`<span class="sc-actions"><button class="btn small" type="button" data-action="correction-cancel" data-id="${c.id}" data-holding="${h.id}">${icon('close')}Annuler la correction</button></span>` : ''}</div>`;
     }
-    if (c.status === 'declined') return html`<div class="share-card bad correction-card">
+    if (c.status === 'declined') return html`<div class="coown-card bad correction-card">
       <span class="sc-title">${icon('close')}<span>Correction refusée par <b>${c.declined_by_name || 'la personne concernée'}</b> le ${msAt(c.declined_at)}</span></span>
       ${row('Proposée', after)}${row('En place', before)}</div>`;
-    return html`<div class="share-card correction-card">
+    return html`<div class="coown-card correction-card">
       <span class="sc-title">${icon('info')}<span>Correction annulée le ${msAt(c.cancelled_at)}</span></span>
       ${row('Raison', c.cancel_reason || '—')}${row('Proposée', after)}</div>`;
   }
@@ -1289,9 +1289,9 @@
     const why = shareBlocked(h, mayEdit);
     const button = !why && mayEdit
       ? html`<button class="btn small" type="button" data-action="share-holding" data-id="${h.id}">${icon('users')}${property ? 'Partager ce bien' : 'Partager cet avoir'}</button>`
-      : why ? html`<span class="small muted share-why">${icon('info')}${why}</span>` : '';
+      : why ? html`<span class="small muted coown-why">${icon('info')}${why}</span>` : '';
     const split = canSplit(h, sharing, mayEdit) ? html`<button class="btn small" type="button" data-action="split-holding" data-id="${h.id}">${icon('percent')}Corriger la répartition</button>` : '';
-    return status || fix || button ? html`<div class="share-top">${status}${fix}${resend}${split}${button}</div>` : '';
+    return status || fix || button ? html`<div class="coown-top">${status}${fix}${resend}${split}${button}</div>` : '';
   }
   // Pourquoi le titulaire ne peut pas partager cet avoir (rien pour un avoir reçu en partage).
   function shareBlocked(h, mayEdit) {
@@ -1316,7 +1316,7 @@
   function sharePanel(h, sharing, mayEdit, property = null, mailOk = false) {
     if (sharing && sharing.role === 'recipient') {
       const s = sharing.share;
-      return html`<section class="section share-panel" id="share-section">${h3i('users', 'Partage')}<div class="panel">
+      return html`<section class="section coown-panel" id="coown-section">${h3i('users', 'Partage')}<div class="panel">
         <dl class="kv">
           <dt>Partagé</dt><dd>Oui, par ${sharing.owner_name || s.sender_name || 'un autre compte'}</dd>
           <dt>Votre quote-part</dt><dd>${pctBp(s.ownership_bp)}</dd>
@@ -1334,23 +1334,23 @@
     const seen = new Set();
     const current = shares.filter((x) => { if (seen.has(x.recipient_id)) return false; seen.add(x.recipient_id); return x.status !== 'revoked'; });
     const history = shares.filter((x) => !current.includes(x)).slice(0, 8);
-    const line = (x) => html`<li class="share-line">
+    const line = (x) => html`<li class="coown-line">
       ${avatar(x.recipient_name, 'sm')}
-      <div class="share-who"><span><b>${x.recipient_name}</b> · ${pctBp(x.ownership_bp)}</span>
+      <div class="coown-who"><span><b>${x.recipient_name}</b> · ${pctBp(x.ownership_bp)}</span>
         <span class="small muted">Demande ${askedText(x)}</span>
         <span class="state">${shareState(x)}</span></div>
       ${canResend(x, mayEdit, mailOk) ? html`<button class="btn small ghost" type="button" data-action="share-resend" data-id="${x.id}" data-holding="${h.id}" data-name="${x.recipient_name}">${icon('mail')}Renvoyer l'e-mail</button>` : ''}
       ${mayEdit && activeShare(x) ? html`<button class="btn small ghost" type="button" data-action="share-revoke" data-id="${x.id}" data-holding="${h.id}" data-role="owner" data-status="${x.status}" data-name="${x.recipient_name}">${icon('close')}${x.status === 'pending' ? 'Annuler' : 'Retirer'}</button>` : ''}
     </li>`;
-    return html`<section class="section share-panel" id="share-section">${h3i('users', 'Partage')}<div class="panel">
+    return html`<section class="section coown-panel" id="coown-section">${h3i('users', 'Partage')}<div class="panel">
       <dl class="kv">
         <dt>Partagé</dt><dd>${sharedText(active)}</dd>
         ${h.total_ownership_bp < 10000 || shares.length ? html`<dt>Votre quote-part</dt><dd>${pctBp(h.total_ownership_bp)}</dd>` : ''}
       </dl>
       ${active.length ? (() => { const after = ownerAfterPending(h.total_ownership_bp, active);
         return splitBar(splitSegments(after, active, after !== h.total_ownership_bp ? `(${pctBp(h.total_ownership_bp)} jusqu'à l'accord)` : '')); })() : ''}
-      ${current.length ? html`<ul class="share-list">${current.map(line)}</ul>` : ''}
-      ${history.length ? html`<details class="share-history"><summary>Partages précédents (${history.length})</summary><ul class="share-list">${history.map(line)}</ul></details>` : ''}
+      ${current.length ? html`<ul class="coown-list">${current.map(line)}</ul>` : ''}
+      ${history.length ? html`<details class="coown-history"><summary>Partages précédents (${history.length})</summary><ul class="coown-list">${history.map(line)}</ul></details>` : ''}
       ${shareBlocked(h, mayEdit) ? html`<p class="small muted">${shareBlocked(h, mayEdit)}</p>` : ''}
       ${mayEdit && !h.closed_at ? html`<div class="form-actions" style="justify-content:flex-start">${canSplit(h, sharing, mayEdit) ? html`<button class="btn" type="button" data-action="split-holding" data-id="${h.id}">${icon('percent')}Corriger la répartition</button>` : ''}<button class="btn" type="button" data-action="share-holding" data-id="${h.id}">${icon('users')}${active.length ? 'Partager avec une autre personne' : property ? 'Partager ce bien' : 'Partager cet avoir'}</button></div>` : ''}
       ${!shares.length ? html`<p class="small muted">Un avoir partagé apparaît dans les Avoirs de l'autre compte après son accord, à hauteur de sa quote-part ; il n'accède à rien d'autre.</p>` : ''}
@@ -1364,22 +1364,22 @@
   function shareBanner(inbox) {
     const invitations = inbox?.invitations || [], corrections = inbox?.corrections || [];
     if (!invitations.length && !corrections.length) return '';
-    return html`<section class="share-inbox" aria-label="Demandes de partage">${corrections.map((c) => html`<div class="notice info share-request" data-correction-request="${c.id}">
+    return html`<section class="coown-inbox" aria-label="Demandes de partage">${corrections.map((c) => html`<div class="notice info coown-request" data-correction-request="${c.id}">
       ${icon('percent')}<div class="grow">
         <b>${c.sender_name || 'Le titulaire'} propose de corriger votre quote-part de « ${c.holding_name} »</b>
         <p>Votre part : <b>${pctBp(c.bp_before)} → ${pctBp(c.bp_after)}</b>${c.before_cents !== null && c.before_cents !== undefined ? html`, soit ${money(c.before_cents, c.currency)} → ${money(c.after_cents, c.currency)} aujourd'hui${c.category_kind === 'liability' ? ' de dette' : ''}` : ''}.</p>
         <p class="small muted">Proposition du ${msAt(c.created_at)}. Tant que vous n'avez pas accepté, votre part reste de ${pctBp(c.bp_before)}. La correction vaut pour tout l'historique de l'avoir.</p>
       </div>
-      <div class="share-actions">
+      <div class="coown-actions">
         <button class="btn primary small" type="button" data-action="correction-decision" data-id="${c.id}" data-decision="accept">${icon('check')}Accepter</button>
         <button class="btn small" type="button" data-action="correction-decision" data-id="${c.id}" data-decision="decline">${icon('close')}Refuser</button>
-      </div></div>`)}${invitations.map((p) => html`<div class="notice info share-request" data-share-request="${p.id}">
+      </div></div>`)}${invitations.map((p) => html`<div class="notice info coown-request" data-share-request="${p.id}">
       ${icon('users')}<div class="grow">
         <b>${p.sender_name || p.owner_name || 'Un autre compte'} vous propose de partager « ${p.holding_name} »</b>
         <p>${p.category_name ? `${p.category_name} · ` : ''}votre quote-part : <b>${pctBp(p.ownership_bp)}</b>${p.part_cents !== null && p.part_cents !== undefined ? html`, soit ${money(p.part_cents, p.currency)} aujourd'hui${p.category_kind === 'liability' ? ' de dette' : ''}` : ''}.</p>
         <p class="small muted">Demande du ${msAt(p.created_at)} ; sans réponse, elle expire le ${msAt(p.expires_at)}. Rien n'est ajouté à votre patrimoine sans votre accord.</p>
       </div>
-      <div class="share-actions">
+      <div class="coown-actions">
         <button class="btn primary small" type="button" data-action="share-decision" data-id="${p.id}" data-decision="accept">${icon('check')}Accepter</button>
         <button class="btn small" type="button" data-action="share-decision" data-id="${p.id}" data-decision="decline">${icon('close')}Refuser</button>
       </div></div>`)}</section>`;
@@ -1457,7 +1457,7 @@
       ${dialogHead(`Partager ${data.name}`, "La personne choisie retrouve cet avoir dans ses Avoirs après son accord, à hauteur de la quote-part proposée. Elle n'accède à rien d'autre.")}
       ${!people.length ? html`<p class="notice">${icon('info')}<span>${recipients.recipients.length ? 'Toutes les personnes de ce serveur ont déjà une demande en cours ou un partage sur cet avoir.' : "Aucun autre compte sur ce serveur. Créez ou invitez d'abord la personne dans Utilisateurs."}</span></p>` : ''}
       ${people.length && data.available_bp === 0 ? html`<p class="notice">${icon('info')}<span>Tout est déjà proposé ou partagé. Retirez d'abord une proposition.</span></p>` : ''}
-      ${people.length && data.available_bp > 0 ? html`<form class="form" id="share-request-form">
+      ${people.length && data.available_bp > 0 ? html`<form class="form" id="coown-request-form">
         <label class="field"><span>Partager avec</span><select class="select" name="recipient_id" required>
           ${people.map((u) => html`<option value="${u.id}" data-email="${u.email ? '1' : ''}" data-name="${u.display_name}">${u.display_name}${u.email ? '' : ' (sans adresse e-mail)'}</option>`)}
         </select></label>
@@ -1470,7 +1470,7 @@
         <p class="error-text" hidden></p>
       </form>` : html`<div class="form-actions"><button class="btn" type="button" data-action="close-dialog">Fermer</button></div>`}
     </div>`);
-    const form = $('#share-request-form', dialog);
+    const form = $('#coown-request-form', dialog);
     if (!form) return;
     const sync = () => {
       const o = form.recipient_id.selectedOptions[0];
@@ -1552,7 +1552,7 @@
         </select></label>
       </div>
       <label class="field" data-new-owner hidden><span>Nom du nouveau titulaire</span><input class="input" name="owner_new" maxlength="40" autocomplete="off" placeholder="Prénom, enfant, SCI…"></label>
-      <label class="field own-share" data-own-share><span>Votre quote-part (%)</span><input class="input amount" name="holding_pct" inputmode="decimal" type="number" min="0.01" max="100" step="0.01" required value="${(h.ownership_bp ?? 10000) / 100}">
+      <label class="field own-part" data-own-share><span>Votre quote-part (%)</span><input class="input amount" name="holding_pct" inputmode="decimal" type="number" min="0.01" max="100" step="0.01" required value="${(h.ownership_bp ?? 10000) / 100}">
         <small>100 % si l'avoir est entièrement à vous, 50 % pour un compte joint à deux. Seule votre part est comptée dans votre patrimoine.</small></label>
       <fieldset class="mode" data-mode-wrap hidden>
         <legend class="sr-only">Suivi de la valeur</legend>
@@ -3266,7 +3266,7 @@
         await refreshAfterChange(Number(b.dataset.id));
       } catch (err) { fail(err); }
     }),
-    'goto-share': () => { const sec = $('dialog[open] #share-section'); if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' }); },
+    'goto-share': () => { const sec = $('dialog[open] #coown-section'); if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' }); },
     'split-holding': (b) => splitHoldingForm(Number(b.dataset.id)).catch(fail),
     'correction-decision': async (b) => withBusy(b, async () => {
       const accept = b.dataset.decision === 'accept';

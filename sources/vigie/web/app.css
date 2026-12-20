@@ -679,56 +679,56 @@ dialog.drawer .dialog-body { padding-top: calc(22px + env(safe-area-inset-top, 0
 }
 
 /* Partage d'un avoir avec un autre compte (0.10.0) : étiquettes, section du panneau, bandeau des demandes reçues. */
-.tag.share.ok { background: var(--brand-soft); border-color: transparent; color: var(--ink); }
-.tag.share.ok > svg { color: var(--brand); }
-.tag.share.wait { background: var(--warn-bg); border-color: var(--warn-line); color: var(--warn-ink); }
-.tag.share.bad { color: var(--bad); border-color: currentColor; background: transparent; }
-.holding .meta .tag.share { font-size: 0.75rem; }
-.share-panel .panel { display: grid; gap: 12px; }
-.share-panel .kv { margin: 0; }
-.share-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
-.share-line { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 4px 10px; align-items: start; padding: 10px 0; border-top: 1px solid var(--line); }
-.share-line:first-child { border-top: 0; }
-.share-line .share-who { display: grid; gap: 3px; min-width: 0; overflow-wrap: anywhere; }
-.share-line .state { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 2px; }
-.share-line > .btn { align-self: center; }
-.share-history summary { cursor: pointer; color: var(--muted); font-size: 0.875rem; }
-.share-history .share-list { margin-top: 6px; opacity: 0.85; }
-.share-inbox { display: grid; gap: 10px; margin-bottom: 18px; }
-.share-request { align-items: center; }
-.share-request > svg { color: var(--brand); }
-.share-request .grow { flex: 1; min-width: 0; display: grid; gap: 2px; }
-.share-request .grow p { margin: 0; }
-.share-request .share-actions { display: flex; gap: 8px; flex-wrap: wrap; flex: none; }
-.share-request .share-actions .btn { margin-left: 0; }
+.tag.coown.ok { background: var(--brand-soft); border-color: transparent; color: var(--ink); }
+.tag.coown.ok > svg { color: var(--brand); }
+.tag.coown.wait { background: var(--warn-bg); border-color: var(--warn-line); color: var(--warn-ink); }
+.tag.coown.bad { color: var(--bad); border-color: currentColor; background: transparent; }
+.holding .meta .tag.coown { font-size: 0.75rem; }
+.coown-panel .panel { display: grid; gap: 12px; }
+.coown-panel .kv { margin: 0; }
+.coown-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+.coown-line { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 4px 10px; align-items: start; padding: 10px 0; border-top: 1px solid var(--line); }
+.coown-line:first-child { border-top: 0; }
+.coown-line .coown-who { display: grid; gap: 3px; min-width: 0; overflow-wrap: anywhere; }
+.coown-line .state { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 2px; }
+.coown-line > .btn { align-self: center; }
+.coown-history summary { cursor: pointer; color: var(--muted); font-size: 0.875rem; }
+.coown-history .coown-list { margin-top: 6px; opacity: 0.85; }
+.coown-inbox { display: grid; gap: 10px; margin-bottom: 18px; }
+.coown-request { align-items: center; }
+.coown-request > svg { color: var(--brand); }
+.coown-request .grow { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.coown-request .grow p { margin: 0; }
+.coown-request .coown-actions { display: flex; gap: 8px; flex-wrap: wrap; flex: none; }
+.coown-request .coown-actions .btn { margin-left: 0; }
 @media (max-width: 640px) {
-  .share-request { flex-wrap: wrap; }
-  .share-request .share-actions { width: 100%; padding-left: 30px; }
+  .coown-request { flex-wrap: wrap; }
+  .coown-request .coown-actions { width: 100%; padding-left: 30px; }
 }
 .field .static-value { margin: 0; padding: 9px 0; font-weight: 500; }
 /* État du partage en tête du détail d'un avoir (1.0.1). */
-.share-headline { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; padding: 0; border: 0; background: none; text-align: left; cursor: pointer; font: inherit; color: inherit; }
-.share-headline { width: 100%; }
-.share-card { display: grid; gap: 3px; width: 100%; padding: 10px 12px; border-radius: var(--radius-s); border: 1px solid var(--line); background: var(--panel-2); font-size: 0.875rem; }
-.share-card.ok { background: var(--brand-soft); border-color: transparent; }
-.share-card.wait { background: var(--warn-bg); border-color: var(--warn-line); color: var(--warn-ink); }
-.share-card.bad { background: transparent; border-color: var(--bad); }
-.share-card .sc-title { display: flex; align-items: center; gap: 8px; font-size: 0.9375rem; }
-.share-card .sc-title svg { width: 16px; height: 16px; flex: none; }
-.share-card.ok .sc-title svg { color: var(--brand); }
-.share-card.bad .sc-title svg { color: var(--bad); }
-.share-card .sc-row { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 8px; padding-left: 24px; }
-.share-card .sc-k { color: var(--muted); }
-.share-card.wait .sc-k { color: inherit; opacity: 0.8; }
-.share-headline:hover .share-card { filter: brightness(0.98); }
-.share-headline:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: var(--radius-s); }
-.share-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-top: 10px; }
-.share-top .share-headline { margin-top: 0; }
+.coown-headline { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; padding: 0; border: 0; background: none; text-align: left; cursor: pointer; font: inherit; color: inherit; }
+.coown-headline { width: 100%; }
+.coown-card { display: grid; gap: 3px; width: 100%; padding: 10px 12px; border-radius: var(--radius-s); border: 1px solid var(--line); background: var(--panel-2); font-size: 0.875rem; }
+.coown-card.ok { background: var(--brand-soft); border-color: transparent; }
+.coown-card.wait { background: var(--warn-bg); border-color: var(--warn-line); color: var(--warn-ink); }
+.coown-card.bad { background: transparent; border-color: var(--bad); }
+.coown-card .sc-title { display: flex; align-items: center; gap: 8px; font-size: 0.9375rem; }
+.coown-card .sc-title svg { width: 16px; height: 16px; flex: none; }
+.coown-card.ok .sc-title svg { color: var(--brand); }
+.coown-card.bad .sc-title svg { color: var(--bad); }
+.coown-card .sc-row { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 8px; padding-left: 24px; }
+.coown-card .sc-k { color: var(--muted); }
+.coown-card.wait .sc-k { color: inherit; opacity: 0.8; }
+.coown-headline:hover .coown-card { filter: brightness(0.98); }
+.coown-headline:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: var(--radius-s); }
+.coown-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-top: 10px; }
+.coown-top .coown-headline { margin-top: 0; }
 /* « Rester connecté » sur l'écran de connexion (1.1.0). */
 .remember-field { gap: 4px; }
 .remember-field .check span { font-weight: 500; }
-.share-why { display: inline-flex; align-items: center; gap: 6px; }
-.share-why svg { width: 14px; height: 14px; flex: none; }
+.coown-why { display: inline-flex; align-items: center; gap: 6px; }
+.coown-why svg { width: 14px; height: 14px; flex: none; }
 
 /* --- Répartition d'un avoir partagé et correction (1.4.0) ------------------------------------------------------- */
 .split { display: grid; gap: 8px; }
@@ -749,7 +749,7 @@ dialog.drawer .dialog-body { padding-top: calc(22px + env(safe-area-inset-top, 0
 .split-legend .split-total.neg b { color: var(--bad); }
 .split .error-text { display: flex; align-items: center; gap: 6px; margin: 0; }
 .split .error-text svg { width: 15px; height: 15px; flex: none; }
-.share-panel .split { margin-top: 12px; }
+.coown-panel .split { margin-top: 12px; }
 .split-rows { display: grid; gap: 0; border: 1px solid var(--line); border-radius: var(--radius-m); }
 .split-row { display: grid; grid-template-columns: minmax(0, 1fr) 132px; gap: 12px; align-items: center; padding: 10px 12px; }
 .split-row + .split-row { border-top: 1px solid var(--line); }
@@ -912,7 +912,7 @@ dialog.drawer .dialog-body { padding-top: calc(22px + env(safe-area-inset-top, 0
   html, body { background: #fff !important; }
   body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .main { padding: 0 !important; }
-  .topbar, .no-print, #toasts, .share-inbox, .menu-toggle { display: none !important; }
+  .topbar, .no-print, #toasts, .coown-inbox, .menu-toggle { display: none !important; }
   .page { gap: 0 !important; }
   /* Bloc plutôt que grille pour la feuille : Chrome découpe mal une grande grille sur plusieurs pages. */
   .report-sheet { display: block; max-width: none; padding: 0; border: 0; border-radius: 0; box-shadow: none; overflow: visible; }

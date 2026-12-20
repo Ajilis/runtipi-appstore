@@ -1,6 +1,6 @@
 # Vigie Patrimoine
 
-**Version du catalogue Runtipi : 38** · **Version de Vigie : 1.8.2** · **Runtipi minimum : 4.9.1**
+**Version du catalogue Runtipi : 39** · **Version de Vigie : 1.8.3** · **Runtipi minimum : 4.9.1**
 
 ## 1. Pourquoi Vigie ?
 
@@ -129,6 +129,10 @@ Vigie n'est ni un logiciel de comptabilité, ni un outil de conseil financier ou
 - **Données persistantes** dans `APP_DATA_DIR/data/` : fichier de configuration `config/vigie.env`, base `db/vigie.sqlite` et `backups/`.
 
 ## Nouveautés par version
+
+### Version 1.8.3 : partage visible avec un bloqueur de publicité
+
+- Avec un bloqueur de publicité (uBlock Origin, AdGuard…) utilisant une liste « réseaux sociaux » (AdGuard Social Media, Fanboy Social), le bandeau de partage, la section Partage et les boutons « Partager ce bien » et « Corriger la répartition » disparaissaient du détail des avoirs. Ces listes masquent sur tous les sites les blocs nommés comme des boutons de partage vers les réseaux sociaux (`.share-panel`, `.share-top`…), et Vigie utilisait ces mêmes noms. Les blocs de partage de Vigie portent désormais d'autres noms, et un test vérifie qu'aucun nom de l'interface ne ressemble à ceux que visent ces listes.
 
 ### Version 1.8.2 : plus d'ancienne interface servie par un cache (Cloudflare)
 

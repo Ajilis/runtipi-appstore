@@ -287,7 +287,7 @@ test('partage : plus de menu dédié, état affiché sur les avoirs, demandes en
   assert.match(ui,/function reloadIfOutdated/);
   assert.match(ui,/Refusé le/);
   assert.match(ui,/data-action="share-decision"/);
-  assert.match(ui,/share-request-form/);
+  assert.match(ui,/coown-request-form/);
   assert.match(ui,/name="holding_pct"/);
   assert.match(ui,/const status = shareHeadline\(sharing\)/,'état du partage en tête du détail de l’avoir');
   assert.match(ui,/en attente de validation, jusqu'au/);
