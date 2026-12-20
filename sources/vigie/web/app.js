@@ -1163,8 +1163,8 @@
   const pctBp = (bp) => `${num(bp / 100)}\u00a0%`; // « 50 % » jamais coupé en fin de ligne
   const activeShare = (x) => x.status === 'accepted' || x.status === 'pending';
   // Répartition d'un avoir partagé (1.4.0) : vous, chaque personne, et le reste détenu hors Vigie.
-  function splitSegments(ownerBp, people) {
-    const seg = [{ label: 'Vous', bp: ownerBp, tone: 'me' }, ...people.map((x) => ({ label: x.recipient_name, bp: x.ownership_bp, tone: x.status === 'pending' ? 'wait' : 'ok', note: x.note || (x.status === 'pending' ? '(en attente)' : '') }))];
+  function splitSegments(ownerBp, people, ownerNote = '') {
+    const seg = [{ label: 'Vous', bp: ownerBp, tone: 'me', note: ownerNote }, ...people.map((x) => ({ label: x.recipient_name, bp: x.ownership_bp, tone: x.status === 'pending' ? 'wait' : 'ok', note: x.note || (x.status === 'pending' ? '(en attente)' : '') }))];
     const total = seg.reduce((t, x) => t + x.bp, 0);
     if (total < 10000) seg.push({ label: 'Hors Vigie', bp: 10000 - total, tone: 'out', note: '(personne sans compte ici)' });
     return { seg, total };
@@ -1178,13 +1178,19 @@
       ${total > 10000 ? html`<p class="error-text">${icon('alert')}Le total dépasse 100 % : baissez une des parts.</p>` : ''}</div>`;
   }
   // Ligne de la liste des avoirs : « Vous 50 % · Léa 30 % · hors Vigie 20 % ».
+  // Votre part une fois les demandes en attente acceptées : la part qui dépasse 100 % vous est retirée à l'accord.
+  function ownerAfterPending(ownerBp, people) {
+    const over = ownerBp + people.reduce((t, x) => t + x.ownership_bp, 0) - 10000;
+    return over > 0 && people.some((x) => x.status === 'pending') ? Math.max(0, ownerBp - over) : ownerBp;
+  }
   function splitLine(h) {
     const s = h.sharing;
     if (!s || s.role !== 'owner') return '';
     const people = s.shares.filter(activeShare);
     if (!people.length) return '';
-    const { seg } = splitSegments(s.owner_bp, people);
-    return html`<span class="split-line">${seg.map((x, i) => html`${i ? ' · ' : ''}${x.tone === 'out' ? 'hors Vigie' : x.label} ${pctBp(x.bp)}${x.tone === 'wait' ? ' (en attente)' : ''}`)}</span>`;
+    const after = ownerAfterPending(s.owner_bp, people);
+    const { seg } = splitSegments(after, people, after !== s.owner_bp ? '(après accord)' : '');
+    return html`<span class="split-line">${seg.map((x, i) => html`${i ? ' · ' : ''}${x.tone === 'out' ? 'hors Vigie' : x.label} ${pctBp(x.bp)}${x.tone === 'wait' ? ' (en attente)' : x.tone === 'me' && x.note ? ` ${x.note}` : ''}`)}</span>`;
   }
   const splitText = (ownerBp, items, key) => [`vous ${pctBp(ownerBp)}`, ...items.map((i) => `${i.recipient_name} ${pctBp(i[key])}`)].join(', ');
   // Après un changement de partage : la liste des avoirs (étiquettes) et le panneau de l'avoir sont redessinés.
@@ -1341,7 +1347,8 @@
         <dt>Partagé</dt><dd>${sharedText(active)}</dd>
         ${h.total_ownership_bp < 10000 || shares.length ? html`<dt>Votre quote-part</dt><dd>${pctBp(h.total_ownership_bp)}</dd>` : ''}
       </dl>
-      ${active.length ? splitBar(splitSegments(h.total_ownership_bp, active)) : ''}
+      ${active.length ? (() => { const after = ownerAfterPending(h.total_ownership_bp, active);
+        return splitBar(splitSegments(after, active, after !== h.total_ownership_bp ? `(${pctBp(h.total_ownership_bp)} jusqu'à l'accord)` : '')); })() : ''}
       ${current.length ? html`<ul class="share-list">${current.map(line)}</ul>` : ''}
       ${history.length ? html`<details class="share-history"><summary>Partages précédents (${history.length})</summary><ul class="share-list">${history.map(line)}</ul></details>` : ''}
       ${shareBlocked(h, mayEdit) ? html`<p class="small muted">${shareBlocked(h, mayEdit)}</p>` : ''}

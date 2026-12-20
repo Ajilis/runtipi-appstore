@@ -1,6 +1,6 @@
 # Vigie Patrimoine
 
-**Version du catalogue Runtipi : 36** · **Version de Vigie : 1.8.0** · **Runtipi minimum : 4.9.1**
+**Version du catalogue Runtipi : 37** · **Version de Vigie : 1.8.1** · **Runtipi minimum : 4.9.1**
 
 ## 1. Pourquoi Vigie ?
 
@@ -129,6 +129,10 @@ Vigie n'est ni un logiciel de comptabilité, ni un outil de conseil financier ou
 - **Données persistantes** dans `APP_DATA_DIR/data/` : fichier de configuration `config/vigie.env`, base `db/vigie.sqlite` et `backups/`.
 
 ## Nouveautés par version
+
+### Version 1.8.1 : répartition juste pendant une demande de partage
+
+- Pendant qu'une demande de partage attend l'accord, la répartition du détail affichait votre part actuelle en plus de la part demandée (par exemple 100 % + 50 % = 150 %) avec le message « Le total dépasse 100 % ». Elle montre désormais votre part après l'accord, avec votre part actuelle entre parenthèses (« Vous (100 % jusqu'à l'accord) 50 % »), et le total reste à 100 %. Même correction sur la ligne de l'avoir dans la liste (« Vous 50 % (après accord) »).
 
 ### Version 1.8.0 : prix de revient (PRU) des crypto-actifs
 
