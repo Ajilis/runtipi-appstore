@@ -1,0 +1,16 @@
+services:
+  balise:
+    build: .
+    init: true
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8296:8080"
+    environment:
+      BALISE_USER: "${BALISE_USER:-admin}"
+      BALISE_PASSWORD: "${BALISE_PASSWORD:?Mot de passe requis}"
+      BALISE_SECRET: "${BALISE_SECRET:?Secret de chiffrement requis}"
+      BALISE_DAYS: "${BALISE_DAYS:-90}"
+    volumes:
+      - ./data:/data
+    security_opt:
+      - no-new-privileges:true
