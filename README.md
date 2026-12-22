@@ -1,5 +1,13 @@
 # Ajilis Runtipi App Store
 
+## Balise 0.1.0 — veille web et profils publics
+
+**Runtipi 4.9.1 et versions compatibles** · Port LAN fixe **8296**, sans Traefik. Interface en français avec un compte administrateur, historique par champ, export ZIP et alertes e-mail, Discord ou webhook. Les 23 modules incluent 9 sources qui demandent des identifiants. Le premier lancement utilise Docker Hub, GitHub Raw et PyPI. Les sources et dépendances sont vérifiées puis mises en cache. Conservez la clé générée par Runtipi avec la sauvegarde de la base.
+
+[Installation et limites](apps/balise/metadata/description.md) · [Modules, sources et tests](sources/balise/README.md) · [Docker Compose](apps/balise/docker-compose.yml)
+
+---
+
 ## Trackhop — synchronisation des playlists (Runtipi 4.9.1)
 
 **Révision Runtipi 3** : correction du mappage TCP pour l'éditeur visuel Runtipi 4.9.1 (port fixe `8293:8080/tcp`, plus de variable d'adresse d'écoute) ; interface Web sur **http://IP_DU_SERVEUR:8293** et via Cloudflare Tunnel HTTPS, **sans routage Traefik**. Formulaire d'installation : **identifiant administrateur personnalisable** (défaut `admin`) et **mot de passe saisi par l'utilisateur** (champ masqué, minimum 12 caractères), plutôt qu'un mot de passe généré. Les identifiants existants restent utilisables après actualisation du catalogue ; configuration, fichiers JSON, jetons et playlists restent persistants dans `${APP_DATA_DIR}/data`. Image officielle Trackhop Server `1.8.1` AMD64/ARM64 et logo officiel. [Docker Compose](apps/trackhop/docker-compose.yml) · [Configuration Runtipi](apps/trackhop/config.json) · [Installation, migration et sauvegardes](apps/trackhop/metadata/description.md).

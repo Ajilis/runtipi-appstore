@@ -1,0 +1,63 @@
+{
+  "name": "Balise",
+  "id": "balise",
+  "available": true,
+  "short_desc": "Veille sur les pages web et les profils publics avec historique et alertes.",
+  "author": "Ajilis",
+  "port": 8296,
+  "categories": ["utilities", "automation", "social"],
+  "description": "Surveillez les changements de prix, de texte, de publications et de profils depuis votre serveur. 23 modules, dont 9 nécessitent des identifiants. Historique par champ, export ZIP, alertes e-mail, Discord ou webhook. Interface en français, un compte administrateur. Port LAN 8296 sans Traefik. Internet requis au premier démarrage pour les sources et dépendances vérifiées.",
+  "tipi_version": 1,
+  "version": "0.1.0",
+  "source": "https://github.com/Ajilis/runtipi-appstore/tree/main/sources/balise",
+  "website": "https://github.com/Ajilis/runtipi-appstore/tree/main/apps/balise",
+  "exposable": false,
+  "force_expose": false,
+  "https": false,
+  "no_gui": false,
+  "dynamic_config": true,
+  "min_tipi_version": "4.9.1",
+  "supported_architectures": ["amd64","arm64"],
+  "form_fields": [
+    {
+      "type": "text",
+      "label": "Identifiant administrateur",
+      "default": "admin",
+      "placeholder": "admin",
+      "regex": "^[A-Za-z0-9_.-]{3,48}$",
+      "pattern_error": "Choisissez entre 3 et 48 caractères simples.",
+      "required": true,
+      "env_variable": "BALISE_USER"
+    },
+    {
+      "type": "password",
+      "label": "Mot de passe de Balise",
+      "hint": "Choisissez un mot de passe unique de 12 caractères minimum. Ne réutilisez pas celui de Runtipi.",
+      "required": true,
+      "min": 12,
+      "max": 128,
+      "env_variable": "BALISE_PASSWORD"
+    },
+    {
+      "type": "number",
+      "label": "Durée de conservation en jours",
+      "hint": "Le dernier relevé de chaque veille reste disponible. Les versions antérieures expirent après ce délai.",
+      "default": 90,
+      "min": 1,
+      "max": 3650,
+      "required": true,
+      "env_variable": "BALISE_DAYS"
+    },
+    {
+      "type": "random",
+      "label": "Secret de chiffrement",
+      "hint": "Généré au premier déploiement. Sauvegardez cette valeur avec la configuration Runtipi et conservez-la lors des mises à jour.",
+      "min": 64,
+      "encoding": "hex",
+      "required": true,
+      "env_variable": "BALISE_SECRET"
+    }
+  ],
+  "created_at": 1797954900000,
+  "updated_at": 1797954900000
+}

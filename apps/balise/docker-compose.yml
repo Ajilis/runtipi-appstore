@@ -1,0 +1,88 @@
+# Balise / Ajilis. Généré par sources/balise/package_runtipi.py.
+# Accès local sur 8296. Traefik désactivé.
+services:
+  balise:
+    image: python:3.12-slim-bookworm
+    restart: unless-stopped
+    init: true
+    ports:
+      - "8296:8080/tcp"
+    labels:
+      traefik.enable: "false"
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      BALISE_USER: "${BALISE_USER:-admin}"
+      BALISE_PASSWORD: "${BALISE_PASSWORD}"
+      BALISE_SECRET: "${BALISE_SECRET}"
+      BALISE_DAYS: "${BALISE_DAYS:-90}"
+      TZ: "${TZ:-Europe/Paris}"
+      PYTHONUNBUFFERED: "1"
+      PYTHONDONTWRITEBYTECODE: "1"
+    volumes:
+      - "${APP_DATA_DIR}/data:/data"
+    stop_grace_period: 30s
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u;u.urlopen('http://127.0.0.1:8080/api/health',timeout=4)"]
+      interval: 30s
+      timeout: 6s
+      start_period: 180s
+      retries: 4
+    command:
+      - python
+      - -I
+      - -c
+      - |
+        import os, sys, pathlib, hashlib, subprocess, urllib.request, platform, shutil
+        os.umask(0o077)
+        root = pathlib.Path("/data")
+        for path in (root/"db",root/"runtime"):
+            path.mkdir(exist_ok=True)
+            if path.is_symlink():
+                raise RuntimeError("Répertoire de données invalide")
+            os.chown(path,10001,10001,follow_symlinks=False)
+        os.setgroups([])
+        os.setgid(10001)
+        os.setuid(10001)
+        os.environ["HOME"] = "/tmp"
+        revision = "422e3e3542e6927ebf797e1ed2671741c4233f92"
+        files = {
+            "requirements.txt": "3923f6c9df1fd124b618cdf68c2a7bd7ff42232e84363efe885b5416cd3b4cbe",
+            "net.py": "7a2dddb034e4d4a2f699375714e62ecf9f905d9241266cfd34383d49a16fdc03",
+            "sources.py": "8519253be48fb93a79abc78fef7ecd571be63d62a1bd9263d2440b395cb1bd3c",
+            "engine.py": "0039d829364abf7ecab9f528106078990826ef41c2c027268c3d68324a423e24",
+            "server.py": "f45f80efa49fa575e2a74291f4ae85d1d00c1300e7aba28092e94a6bae8033b9",
+            "web/index.html": "f64ad724e74e0c45526e3bed6523b8dbb77d9dc5ec8c3bd4397093340076f5b9",
+            "web/logo.svg": "c3a5ba267ba570a84657135dce12e2a42c6004bcf070fdd805d0af23bc7446b5",
+            "web/app.js": "f2161afd90916a2d266b9673fe2b4e14baca87655b03b21929d6a409b7d6e015",
+            "web/style.css": "301f92075c5d32830d1a4105ebc46d75f3b859595fc89e66e69ae9229245e998",
+        }
+        cache = root/"runtime"/(revision+"-"+platform.machine())
+        cache.mkdir(exist_ok=True)
+        deps = cache/"deps"
+        def good(path, expected):
+            return path.is_file() and hashlib.sha256(path.read_bytes()).hexdigest()==expected
+        for name, digest in files.items():
+            path = cache/name
+            if good(path,digest):
+                continue
+            path.parent.mkdir(exist_ok=True)
+            print("Balise · téléchargement vérifié de",name, flush=True)
+            url = "https://raw.githubusercontent.com/Ajilis/runtipi-appstore/"+revision+"/sources/balise/"+name
+            with urllib.request.urlopen(url,timeout=30) as reply:
+                data = reply.read(1000000)
+            if hashlib.sha256(data).hexdigest()!=digest:
+                raise RuntimeError("Empreinte invalide pour "+name)
+            path.write_bytes(data)
+        if not (deps/".ready").exists():
+            shutil.rmtree(deps,ignore_errors=True)
+            print("Balise · installation des dépendances",flush=True)
+            subprocess.run([sys.executable,"-I","-m","pip","install","--no-cache-dir","--disable-pip-version-check","--require-hashes","--only-binary=:all:","--target",str(deps),"-r",str(cache/"requirements.txt")],check=True)
+            (deps/".ready").touch()
+        os.environ["PYTHONPATH"]=str(deps)
+        print("Balise · démarrage",flush=True)
+        os.execv(sys.executable,[sys.executable,"-s",str(cache/"server.py")])
+
+x-runtipi:
+  schema_version: 2
+  overrides: []
